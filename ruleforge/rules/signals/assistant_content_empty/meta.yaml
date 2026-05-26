@@ -1,0 +1,6 @@
+id: sig.assistant.content_empty
+kind: signal
+owner: lxs
+status: shadow
+fpr_bound: 0.0
+description: last assistant content is None or blank after strip
