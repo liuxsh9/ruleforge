@@ -1,0 +1,6 @@
+id: sig.user.asked_english_reply
+kind: signal
+owner: lxs
+status: shadow
+fpr_bound: 0.0
+description: user explicitly asks for an English reply
