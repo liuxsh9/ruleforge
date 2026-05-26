@@ -1,0 +1,6 @@
+id: sig.assistant.has_reasoning_leak_prefix
+kind: signal
+owner: lxs
+status: shadow
+fpr_bound: 0.05
+description: last assistant content opens with a chain-of-thought leak prefix (think/analyze/思考过程 etc.)
