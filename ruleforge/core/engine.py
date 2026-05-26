@@ -103,7 +103,51 @@ class Engine:
                 sid for sid, bs in ruleset.signals.items()
                 if bs.meta.status in _ACTIVE_FOR_SHADOW
             )
-        self._signal_closure: set[str] = needed
+        # Expand closure transitively over signal-to-signal deps, then
+        # topo-sort via Kahn's algorithm so any signal that reads from
+        # FactBag finds its deps already populated. Cycles -> DependencyError.
+        closure: set[str] = set()
+        stack = list(needed)
+        while stack:
+            sid = stack.pop()
+            if sid in closure:
+                continue
+            if sid not in ruleset.signals:
+                raise DependencyError(
+                    f"signal {sid!r} required in closure but not registered"
+                )
+            closure.add(sid)
+            for dep in ruleset.signals[sid].entry.depends_on:
+                if dep not in closure:
+                    stack.append(dep)
+        # Kahn's algorithm — deterministic by sorting frontier
+        in_degree: dict[str, int] = {sid: 0 for sid in closure}
+        adj: dict[str, list[str]] = {sid: [] for sid in closure}
+        for sid in closure:
+            for dep in ruleset.signals[sid].entry.depends_on:
+                if dep in closure:
+                    adj[dep].append(sid)
+                    in_degree[sid] += 1
+        frontier = sorted(s for s, d in in_degree.items() if d == 0)
+        ordered: list[str] = []
+        while frontier:
+            sid = frontier.pop(0)
+            ordered.append(sid)
+            next_ready: list[str] = []
+            for nxt in adj[sid]:
+                in_degree[nxt] -= 1
+                if in_degree[nxt] == 0:
+                    next_ready.append(nxt)
+            for nxt in sorted(next_ready):
+                # insertion keeping deterministic order
+                frontier.append(nxt)
+            frontier.sort()
+        if len(ordered) != len(closure):
+            remaining = sorted(closure - set(ordered))
+            raise DependencyError(
+                f"cycle detected among signals: {remaining}"
+            )
+        self._signal_closure: tuple[str, ...] = tuple(ordered)
 
     def run(
         self,

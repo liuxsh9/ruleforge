@@ -226,6 +226,39 @@ def test_engine_last_facts_returns_most_recent():
     assert eng.last_facts()["sig.x"] is True
 
 
+def test_engine_signal_topo_order():
+    """Signals with signal-to-signal deps must run in dependency order."""
+    order: list[str] = []
+
+    # Register B first (which depends on A), then A — reverse order.
+    @signal(id="sig.b", depends_on=["sig.a"])
+    def sb(s: Sample):
+        order.append("sig.b")
+        return True
+
+    @signal(id="sig.a")
+    def sa(s: Sample):
+        order.append("sig.a")
+        return True
+
+    @policy(id="pol.uses_b", depends_on=["sig.b"])
+    def pub(f: FactBag):
+        return None
+
+    rs = RuleSet.from_registry(meta_index={
+        "sig.a": _meta("sig.a", "signal"),
+        "sig.b": _meta("sig.b", "signal", deps=["sig.a"]),
+        "pol.uses_b": _meta("pol.uses_b", "policy", deps=["sig.b"]),
+    })
+    eng = Engine(rs, mode="enforce_only")
+    eng.run(_sample([{"role": "user", "content": "hi"}]))
+    assert "sig.a" in order and "sig.b" in order
+    assert order.index("sig.a") < order.index("sig.b")
+    facts = eng.last_facts()
+    assert facts["sig.a"] is True
+    assert facts["sig.b"] is True
+
+
 def test_engine_last_facts_before_run_raises():
     rs = RuleSet.from_registry(meta_index={})
     eng = Engine(rs)
