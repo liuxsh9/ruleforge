@@ -32,4 +32,4 @@ class SampleResult(BaseModel):
     facts_hash: str
     reject_codes: list[str] = []
     evidences: list[Evidence] = []
-    errors: list[str] = []
+    errors: list[dict] = []

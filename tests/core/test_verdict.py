@@ -25,6 +25,11 @@ def test_sample_result_passes():
     assert r.reject_codes == []
 
 
+def test_sample_result_default_errors_empty():
+    r = SampleResult(sample_id="x", verdict="pass", facts_hash="abc")
+    assert r.errors == []
+
+
 def test_sample_result_rejects_with_codes():
     r = SampleResult(
         sample_id="x", verdict="reject", facts_hash="abc",
