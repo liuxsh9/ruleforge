@@ -88,7 +88,7 @@ def verify(rule: Optional[str] = typer.Option(None, "--rule")) -> None:
     pol_ids = set(loaded.policies)
     meta_ids = set(loaded.meta_index)
     assert sig_ids | pol_ids == meta_ids, (
-        f"meta/registry mismatch: only in registry={sig_ids | pol_ids - meta_ids}, "
+        f"meta/registry mismatch: only in registry={(sig_ids | pol_ids) - meta_ids}, "
         f"only in meta={meta_ids - (sig_ids | pol_ids)}"
     )
     if rule is not None and rule not in meta_ids:
