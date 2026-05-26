@@ -1,0 +1,1 @@
+{"version":"2.0.0","meta_info":{"unique_info":{"data_id":"sha256:v1:lafz_pos3"}},"messages":[{"role":"user","content":"q"},{"role":"assistant","content":"在并发场景下,GIL 会限制同一时刻只有一个线程执行 Python 字节码。"}]}

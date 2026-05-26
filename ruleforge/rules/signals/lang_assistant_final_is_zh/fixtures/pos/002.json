@@ -1,0 +1,1 @@
+{"version":"2.0.0","meta_info":{"unique_info":{"data_id":"sha256:v1:lafz_pos2"}},"messages":[{"role":"user","content":"q"},{"role":"assistant","content":"事件循环按照宏任务与微任务队列交替执行,每次清空微任务队列后再取下一条宏任务。"}]}
