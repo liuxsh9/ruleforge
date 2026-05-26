@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import getpass
 import json
 import time
 import uuid
@@ -158,3 +159,70 @@ def explain(
         typer.echo("reject_codes: " + ", ".join(result.reject_codes))
         for ev in result.evidences:
             typer.echo(f"  - {json.dumps(ev.model_dump(), ensure_ascii=False)}")
+
+
+@app.command(name="new-rule")
+def new_rule_cmd(
+    intent: str = typer.Argument(
+        ..., help="Natural-language description of the rule to draft."
+    ),
+    owner: str = typer.Option(
+        None, "--owner", help="Author for meta.yaml (defaults to $USER)."
+    ),
+    max_retries: int = typer.Option(
+        3, "--max-retries", min=1, max=10, help="LLM retry budget on validator errors."
+    ),
+    rules_root: Path = typer.Option(
+        None,
+        "--rules-root",
+        help="Where to write the new rule. Defaults to ruleforge/rules/.",
+    ),
+) -> None:
+    """Draft a new rule via LLM (Phase 2 copilot).
+
+    Configure the LLM via:
+        RULEFORGE_LLM_BASE_URL, RULEFORGE_LLM_API_KEY, RULEFORGE_LLM_MODEL.
+
+    The LLM's output is validated by the AST sandbox + Pydantic meta loader.
+    On validation failure the orchestrator feeds the errors back to the LLM
+    (up to --max-retries). On success the rule is written to disk with
+    empty fixtures/{pos,neg}/ directories ready for hand-curated examples.
+    """
+    # Imported lazily so `ruleforge --help` doesn't require the openai dep.
+    from ruleforge.core.llm import LLMError, env_client
+    from ruleforge.core.new_rule import NewRuleError, draft_new_rule
+
+    if rules_root is None:
+        rules_root = _RULES_PKG_DIR
+    if owner is None:
+        owner = getpass.getuser()
+
+    try:
+        client = env_client()
+    except LLMError as e:
+        typer.echo(f"LLM client config error: {e}", err=True)
+        raise typer.Exit(code=2)
+
+    typer.echo(
+        f"Drafting rule for intent: {intent!r} (owner={owner}, retries={max_retries})…"
+    )
+    try:
+        result = draft_new_rule(
+            intent=intent,
+            client=client,
+            owner=owner,
+            rules_root=rules_root,
+            max_retries=max_retries,
+        )
+    except NewRuleError as e:
+        typer.echo(f"new-rule failed: {e}", err=True)
+        raise typer.Exit(code=1)
+
+    typer.echo(
+        f"OK: drafted {result.rule_id} ({result.kind}) in "
+        f"{result.attempts} attempt(s) → {result.rule_dir}"
+    )
+    typer.echo(
+        "Next: add ≥3 pos/ and ≥3 neg/ fixtures, then `ruleforge verify --rule "
+        f"{result.rule_id}`."
+    )
