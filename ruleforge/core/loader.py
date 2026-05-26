@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib
 import importlib.util
 import sys
 from dataclasses import dataclass
@@ -23,7 +24,31 @@ class LoadedRules:
     meta_index: dict[str, RuleMeta]
 
 
+def _package_module_name(rule_py: Path) -> str | None:
+    """If rule_py lives under a package importable as
+    'ruleforge.rules.<kind>.<slug>.rule', return that dotted name; else None.
+    """
+    parts = rule_py.with_suffix("").parts
+    # find the inner 'ruleforge' that is the package root (followed by 'rules')
+    for i in range(len(parts) - 1, -1, -1):
+        if (
+            parts[i] == "ruleforge"
+            and i + 4 < len(parts)
+            and parts[i + 1] == "rules"
+            and parts[i + 2] in ("signals", "policies")
+            and parts[-1] == "rule"
+        ):
+            return ".".join(parts[i:])
+    return None
+
+
 def _import_rule_file(rule_py: Path) -> None:
+    pkg_name = _package_module_name(rule_py)
+    if pkg_name is not None:
+        if pkg_name in sys.modules:
+            return
+        importlib.import_module(pkg_name)
+        return
     mod_name = f"_rf_rules_{rule_py.parent.name}_{abs(hash(str(rule_py)))}"
     spec = importlib.util.spec_from_file_location(mod_name, rule_py)
     if spec is None or spec.loader is None:
@@ -33,9 +58,21 @@ def _import_rule_file(rule_py: Path) -> None:
     spec.loader.exec_module(mod)
 
 
+def _evict_rule_modules() -> None:
+    """Remove cached ruleforge.rules.* rule modules so decorators rerun."""
+    stale = [
+        name for name in list(sys.modules)
+        if name.startswith("ruleforge.rules.signals.")
+        or name.startswith("ruleforge.rules.policies.")
+    ]
+    for name in stale:
+        del sys.modules[name]
+
+
 def load_rules_from_dir(root: Path | str) -> LoadedRules:
     root = Path(root)
     clear_registry()
+    _evict_rule_modules()
 
     meta_index: dict[str, RuleMeta] = {}
     seen_dirs: dict[str, Path] = {}
