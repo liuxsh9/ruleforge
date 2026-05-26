@@ -1,0 +1,1 @@
+{"version":"2.0.0","meta_info":{"language":"en","unique_info":{"data_id":"sha256:v1:pcof_pos1"}},"messages":[{"role":"user","content":"how do i add two numbers in python"},{"role":"assistant","content":"Here:\ndef add(a, b):\n    return a + b\n    c = a + b\n    d = c * 2\nEnd."}]}

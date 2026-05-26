@@ -1,0 +1,9 @@
+id: pol.format.code_outside_fence
+kind: policy
+owner: lxs
+status: shadow
+fpr_bound: 0.05
+description: assistant emits code-looking content not enclosed in ``` fences, and user did not opt out of markdown
+depends_on:
+  - sig.assistant.code_outside_fence
+  - sig.user.asked_no_fence
