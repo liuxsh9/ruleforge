@@ -1,0 +1,6 @@
+id: sig.structure.last_role_is_assistant
+kind: signal
+owner: lxs
+status: shadow
+fpr_bound: 0.0
+description: the final message in the conversation is an assistant turn
