@@ -1,0 +1,6 @@
+id: sig.lang.assistant_final_is_en
+kind: signal
+owner: lxs
+status: shadow
+fpr_bound: 0.0
+description: last assistant content is mostly English (after stripping code/inline)
