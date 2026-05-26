@@ -1,0 +1,7 @@
+id: sig.assistant.has_tool_calls
+kind: signal
+owner: lxs
+status: shadow
+fpr_bound: 0.0
+description: last assistant message has a non-empty tool_calls list
+depends_on: []

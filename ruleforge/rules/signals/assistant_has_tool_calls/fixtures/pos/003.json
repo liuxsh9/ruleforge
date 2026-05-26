@@ -1,0 +1,1 @@
+{"version":"2.0.0","meta_info":{"language":"zh","unique_info":{"data_id":"sha256:v1:htc_pos3"}},"messages":[{"role":"user","content":"列出文件"},{"role":"assistant","content":null,"reasoning_content":"想想","tool_calls":[{"id":"c1","type":"function","function":{"name":"ls","arguments":"{}"}}]}]}
