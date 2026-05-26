@@ -1,0 +1,7 @@
+id: sig.assistant.has_reasoning_content
+kind: signal
+owner: lxs
+status: shadow
+fpr_bound: 0.0
+description: last assistant message has non-empty reasoning_content
+depends_on: []
