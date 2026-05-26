@@ -1,0 +1,10 @@
+id: pol.lang.zh_user_en_assistant
+kind: policy
+owner: lxs
+status: shadow
+fpr_bound: 0.01
+description: user asks in Chinese but assistant replies in English without a stated language preference
+depends_on:
+  - sig.lang.user_final_is_zh
+  - sig.lang.assistant_final_is_en
+  - sig.user.asked_english_reply

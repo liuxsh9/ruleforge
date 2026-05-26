@@ -1,0 +1,1 @@
+{"version":"2.0.0","meta_info":{"unique_info":{"data_id":"sha256:v1:lzuea_pos3"}},"messages":[{"role":"user","content":"帮我对比一下 Python 里的 list 推导式和生成器表达式有什么区别,谢谢老师。"},{"role":"assistant","content":"A list comprehension materializes the entire list in memory immediately, while a generator yields items lazily one at a time."}]}
