@@ -8,7 +8,7 @@ from typing import Optional
 
 import typer
 
-from ruleforge.core.engine import Engine, RuleSet
+from ruleforge.core.engine import Engine, Mode, RuleSet
 from ruleforge.core.fact_store import FactStore
 from ruleforge.core.loader import load_rules_from_dir
 from ruleforge.io.reader import ParseError, iter_shards
@@ -27,19 +27,25 @@ def _load_rules():
 def scan(
     input_dir: Path = typer.Argument(..., exists=True, file_okay=False),
     out: Path = typer.Option(..., "--out", help="Output directory for the run."),
-    status: str = typer.Option(
+    mode: str = typer.Option(
         "enforce_only", help="'enforce_only' or 'shadow_inclusive'"
     ),
     dry_run: bool = typer.Option(False, "--dry-run"),
     workers: int = typer.Option(1, "--workers", min=1, max=32),
 ) -> None:
+    if mode not in {"enforce_only", "shadow_inclusive"}:
+        raise typer.BadParameter(
+            f"mode must be 'enforce_only' or 'shadow_inclusive', got {mode!r}",
+            param_hint="--mode",
+        )
     run_id = f"r_{int(time.time())}_{uuid.uuid4().hex[:6]}"
     run_dir = out / f"run_{run_id}"
     run_dir.mkdir(parents=True, exist_ok=True)
 
     loaded = _load_rules()
     rs = RuleSet.from_registry(meta_index=loaded.meta_index)
-    eng = Engine(rs, mode=status)  # type: ignore[arg-type]
+    mode_typed: Mode = "shadow_inclusive" if mode == "shadow_inclusive" else "enforce_only"
+    eng = Engine(rs, mode=mode_typed)
     store = FactStore(run_dir)
     writer = RunWriter(run_dir, dry_run=dry_run)
 

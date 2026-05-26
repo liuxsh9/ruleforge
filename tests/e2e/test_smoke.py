@@ -50,7 +50,7 @@ def _run_scan(tmp_path: Path) -> Path:
             str(input_dir),
             "--out",
             str(out),
-            "--status",
+            "--mode",
             "shadow_inclusive",
         ],
     )

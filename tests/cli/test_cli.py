@@ -29,7 +29,7 @@ def test_scan_produces_outputs(tmp_path):
     )
     out = tmp_path / "out"
     result = runner.invoke(app, ["scan", str(inp), "--out", str(out),
-                                  "--status", "enforce_only"])
+                                  "--mode", "enforce_only"])
     assert result.exit_code == 0, result.output
     # Outputs live under run_dir = out/run_<id>
     run_dirs = [p for p in out.iterdir() if p.is_dir()]
