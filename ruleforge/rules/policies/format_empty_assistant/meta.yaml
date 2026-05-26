@@ -3,6 +3,8 @@ kind: policy
 owner: lxs
 status: shadow
 fpr_bound: 0.0
-description: last assistant message has empty/blank content
+description: last assistant message has empty/blank content AND no tool_calls AND no reasoning_content
 depends_on:
   - sig.assistant.content_empty
+  - sig.assistant.has_tool_calls
+  - sig.assistant.has_reasoning_content
