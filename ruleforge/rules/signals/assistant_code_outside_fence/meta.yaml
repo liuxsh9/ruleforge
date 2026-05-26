@@ -1,0 +1,8 @@
+id: sig.assistant.code_outside_fence
+kind: signal
+owner: lxs
+status: shadow
+fpr_bound: 0.10
+description: there exist code-looking spans not enclosed in ``` fences
+depends_on:
+  - sig.assistant.has_code_looking_blocks
