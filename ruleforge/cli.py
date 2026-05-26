@@ -33,6 +33,12 @@ def scan(
     dry_run: bool = typer.Option(False, "--dry-run"),
     workers: int = typer.Option(1, "--workers", min=1, max=32),
 ) -> None:
+    if workers != 1:
+        typer.echo(
+            f"warning: --workers={workers} ignored; multi-process scan is "
+            "deferred to Phase 2. Proceeding single-process.",
+            err=True,
+        )
     if mode not in {"enforce_only", "shadow_inclusive"}:
         raise typer.BadParameter(
             f"mode must be 'enforce_only' or 'shadow_inclusive', got {mode!r}",
