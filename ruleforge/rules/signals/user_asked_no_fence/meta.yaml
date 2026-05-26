@@ -1,0 +1,6 @@
+id: sig.user.asked_no_fence
+kind: signal
+owner: lxs
+status: shadow
+fpr_bound: 0.0
+description: user explicitly asks for no markdown/fences/code blocks
