@@ -60,6 +60,12 @@ def _import_rule_file(rule_py: Path) -> None:
 
 def _evict_rule_modules() -> None:
     """Remove cached ruleforge.rules.* rule modules so decorators rerun."""
+    # NB: we intentionally do NOT evict shared helpers under
+    # ruleforge.rules._lib.* — those are imported at module-eval time by
+    # rule.py files, and the already-loaded rule modules still hold
+    # references to their symbols. Evicting _lib would leave the live
+    # rule modules pointing at orphaned classes/functions and corrupt
+    # any subsequent isinstance / identity checks against them.
     stale = [
         name for name in list(sys.modules)
         if name.startswith("ruleforge.rules.signals.")

@@ -37,6 +37,8 @@ was explicitly deferred to Phase 2.
   `reports/lineage.jsonl` rollup + `grep rule_id` history view is deferred.
 - **Multi-process shard parallelism** — `scan --workers N` is currently a
   reserved flag; the `multiprocessing.Pool` branch is not wired.
+- **`fpr_bound` (ε) enforcement** — `meta.yaml` currently documentation-only;
+  promotion gate is unimplemented.
 - **Fixture minimums** — currently defaulting to `3 pos / 3 neg` per rule via
   `RULEFORGE_MIN_POS_FIXTURES` / `RULEFORGE_MIN_NEG_FIXTURES`. Spec target is
   `20 / 20` for signals and `10 / 10` for policies; raise in CI before Phase 2.
