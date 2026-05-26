@@ -1,0 +1,6 @@
+id: sig.assistant.surrounding_ws
+kind: signal
+owner: lxs
+status: shadow
+fpr_bound: 0.0
+description: last assistant content has leading or trailing whitespace
