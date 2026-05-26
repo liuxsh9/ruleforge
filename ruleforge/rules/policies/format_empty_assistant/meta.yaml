@@ -1,0 +1,8 @@
+id: pol.format.empty_assistant
+kind: policy
+owner: lxs
+status: shadow
+fpr_bound: 0.0
+description: last assistant message has empty/blank content
+depends_on:
+  - sig.assistant.content_empty
