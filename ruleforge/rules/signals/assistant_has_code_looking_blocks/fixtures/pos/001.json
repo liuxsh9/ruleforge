@@ -1,0 +1,1 @@
+{"version":"2.0.0","meta_info":{"unique_info":{"data_id":"sha256:v1:hclb_pos1"}},"messages":[{"role":"user","content":"q"},{"role":"assistant","content":"Here is the function:\ndef foo(x):\n    return x + 1\n    y = x * 2\n    z = y + 1\nDone."}]}

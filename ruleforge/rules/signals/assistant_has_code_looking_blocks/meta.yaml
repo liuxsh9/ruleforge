@@ -1,0 +1,6 @@
+id: sig.assistant.has_code_looking_blocks
+kind: signal
+owner: lxs
+status: shadow
+fpr_bound: 0.15
+description: heuristic detection of code-like spans in assistant content
